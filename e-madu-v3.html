@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Madu | Aplikasi Penjualan & Kasir Madu</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #faf8f4;
+      --text: #1f1a14;
+      --muted: #6e655a;
+      --border: #e7e1d6;
+      --accent: #d9822b;
+      --accent-hover: #bd6d1e;
+      --accent-soft: #fdf2e4;
+      --success: #1f7a4c;
+      --success-bg: #e7f6ee;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b42318;
+      --danger-bg: #fee4e2;
+      --shadow: 0 10px 28px rgba(31, 26, 20, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-2: #26221e;
+      --text: #f3efe9;
+      --muted: #a69d91;
+      --border: #332e28;
+      --accent: #e5933a;
+      --accent-hover: #f0a452;
+      --accent-soft: rgba(229, 147, 58, 0.16);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f5a623, #c96f18);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .brand strong { display: block; font-size: 1rem; }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-icon { width: 20px; text-align: center; font-size: 1rem; }
+
+    .sidebar-footer {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .sidebar-footer:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* Main */
+    .main { flex: 1; padding: 24px 28px 40px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .eyebrow { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    h1 { font-size: 1.65rem; }
+    h2 { font-size: 1.12rem; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Pages */
+    .page { display: none; flex-direction: column; gap: 20px; }
+    .page.active { display: flex; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-label { font-size: 0.85rem; color: var(--muted); }
+    .summary-card strong { font-size: 1.38rem; }
+    .summary-card small { font-size: 0.8rem; color: var(--muted); }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    /* Buttons & Inputs */
+    .primary-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn.small { padding: 7px 12px; font-size: 0.82rem; }
+
+    .secondary-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 240px;
+    }
+    .search input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .badge.paid { background: var(--success-bg); color: var(--success); }
+    .badge.unpaid { background: var(--warning-bg); color: var(--warning); }
+    .badge.low { background: var(--danger-bg); color: var(--danger); }
+
+    .recent-list { display: flex; flex-direction: column; gap: 10px; }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .recent-item strong { display: block; font-size: 0.9rem; }
+    .recent-item small { color: var(--muted); font-size: 0.78rem; }
+
+    .empty-state { color: var(--muted); font-size: 0.88rem; padding: 14px 0; text-align: center; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .calc-preview {
+      background: var(--accent-soft);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--text);
+      color: var(--surface);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <strong>E-Madu</strong>
+        <span>Kelola Usaha Madu</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">⌂</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="stock">
+        <span class="nav-icon">▦</span><span>Tambah Stock</span>
+      </button>
+      <button class="nav-item" data-page="materials">
+        <span class="nav-icon">◫</span><span>Pembelian Bahan Baku</span>
+      </button>
+      <button class="nav-item" data-page="sales">
+        <span class="nav-icon">↗</span><span>Penjualan</span>
+      </button>
+      <button class="nav-item" data-page="payables">
+        <span class="nav-icon">!</span><span>Hutang</span>
+      </button>
+      <button class="nav-item" data-page="receivables">
+        <span class="nav-icon">↙</span><span>Piutang</span>
+      </button>
+    </nav>
+
+    <button class="sidebar-footer" id="resetData">Reset data</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="today"></p>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeButton" aria-label="Ganti tema">☾</button>
+        <div class="avatar">EM</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="dashboardPage">
+      <div class="summary-grid">
+        <article class="summary-card">
+          <span class="summary-label">Nilai Stok (HPP)</span>
+          <strong id="inventoryValue">Rp0</strong>
+          <small id="stockUnitCount">0 botol tersedia</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Total Penjualan</span>
+          <strong id="salesValue">Rp0</strong>
+          <small id="salesProfit">Estimasi Laba: Rp0</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Hutang Supplier</span>
+          <strong id="payableValue">Rp0</strong>
+          <small id="payableCount">0 tagihan</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Piutang Pelanggan</span>
+          <strong id="receivableValue">Rp0</strong>
+          <small id="receivableCount">0 tagihan</small>
+        </article>
+      </div>
+      <div class="summary-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <article class="summary-card">
+          <span class="summary-label">Belanja Bahan Baku</span>
+          <strong id="materialSpendValue">Rp0</strong>
+          <small id="materialCount">0 transaksi</small>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Stok Bahan Baku</span>
+          <strong id="materialStockSummary">0 item</strong>
+          <small id="materialLowCount">0 menipis</small>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Persediaan</p>
+              <h2>Stock Produk</h2>
+            </div>
+            <button class="text-btn" data-go="stock">Kelola</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Produk</th><th>HPP</th><th>Harga Jual</th><th>Sisa Stock</th></tr></thead>
+              <tbody id="dashboardStockTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Terbaru</p>
+              <h2>Transaksi Penjualan</h2>
+            </div>
+            <button class="primary-btn small" data-go="sales">+ Jual</button>
+          </div>
+          <div id="recentSales" class="recent-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STOCK -->
+    <section class="page" id="stockPage">
+      <div class="toolbar">
+        <div class="search"><span>⌕</span><input id="stockSearch" placeholder="Cari produk..."></div>
+        <button class="primary-btn" id="openProductModal">+ Tambah Produk</button>
+      </div>
+
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Produk</th><th>HPP</th><th>Harga Jual</th><th>Margin</th><th>Sisa Stock</th><th>Aksi</th></tr></thead>
+            <tbody id="stockTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- MATERIALS -->
+    <section class="page" id="materialsPage">
+      <div class="toolbar">
+        <div class="search"><span>⌕</span><input id="materialSearch" placeholder="Cari bahan baku atau supplier..."></div>
+        <div class="toolbar-group">
+          <button class="secondary-btn" id="openMaterialItemModal">+ Bahan Baku Baru</button>
+          <button class="primary-btn" id="openMaterialPurchaseModal">+ Catat Pembelian Bahan Baku</button>
+        </div>
+      </div>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Persediaan hulu</p>
+            <h2>Daftar Bahan Baku</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bahan Baku</th><th>Satuan</th><th>Harga Satuan Terakhir</th><th>Stok</th><th>Aksi</th></tr></thead>
+            <tbody id="materialStockTable"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Riwayat belanja</p>
+            <h2>Pembelian Bahan Baku</h2>
+          </div>
+          <button class="secondary-btn" id="exportMaterialsCsv">↓ Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Supplier</th><th>Bahan Baku</th><th>Qty</th><th>Total</th><th>Dibayar</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="materialPurchasesTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- SALES -->
+    <section class="page" id="salesPage">
+      <div class="toolbar">
+        <div class="search"><span>⌕</span><input id="salesSearch" placeholder="Cari pelanggan atau produk..."></div>
+        <div class="toolbar-group">
+          <button class="secondary-btn" id="exportSalesCsv">↓ Export CSV</button>
+          <button class="primary-btn" id="openSaleModal">+ Catat Penjualan</button>
+        </div>
+      </div>
+
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Qty</th><th>Total</th><th>Laba</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="salesTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- PAYABLES -->
+    <section class="page" id="payablesPage">
+      <div class="toolbar">
+        <div>
+          <p class="eyebrow">Tagihan pembelian</p>
+          <h2 id="payableTitle">Hutang Rp0</h2>
+        </div>
+        <button class="primary-btn" id="openPurchaseModal">+ Tambah Hutang / Pembelian</button>
+      </div>
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Supplier</th><th>Produk</th><th>Total</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="payablesTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- RECEIVABLES -->
+    <section class="page" id="receivablesPage">
+      <div class="toolbar">
+        <div>
+          <p class="eyebrow">Tagihan penjualan</p>
+          <h2 id="receivableTitle">Piutang Rp0</h2>
+        </div>
+      </div>
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Total</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="receivablesTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Judul</h2>
+        <button class="icon-btn" id="closeModal" aria-label="Tutup">×</button>
+      </div>
+      <form id="modalForm"></form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "emadu_app_data_v3";
+    const THEME_KEY = "emadu_theme_v1";
+
+    const defaultData = {
+      materials: [
+        { id: "m1", name: "Madu Curah Hutan", unit: "kg", lastPrice: 52000, stock: 30 },
+        { id: "m2", name: "Botol Kaca 500ml + Tutup", unit: "pcs", lastPrice: 4500, stock: 120 },
+        { id: "m3", name: "Stiker Label E-Madu", unit: "lembar", lastPrice: 1200, stock: 45 },
+      ],
+      materialPurchases: [
+        {
+          id: "mp1",
+          date: new Date().toISOString().slice(0, 10),
+          supplier: "Apiari Nusantara",
+          materialId: "m1",
+          materialName: "Madu Curah Hutan",
+          unit: "kg",
+          qty: 20,
+          total: 1040000,
+          paid: 1040000,
+        },
+        {
+          id: "mp2",
+          date: new Date().toISOString().slice(0, 10),
+          supplier: "CV Kemasan Prima",
+          materialId: "m2",
+          materialName: "Botol Kaca 500ml + Tutup",
+          unit: "pcs",
+          qty: 100,
+          total: 450000,
+          paid: 250000,
+        },
+      ],
+      products: [
+        { id: "p1", name: "Madu Hutan Asli 500ml", hpp: 65000, price: 95000, stock: 24 },
+        { id: "p2", name: "Madu Randu 350ml", hpp: 42000, price: 65000, stock: 18 },
+        { id: "p3", name: "Madu Klanceng 250ml", hpp: 80000, price: 120000, stock: 4 },
+      ],
+      sales: [
+        {
+          id: "s1",
+          date: new Date().toISOString().slice(0, 10),
+          customer: "Budi Santoso",
+          productId: "p1",
+          productName: "Madu Hutan Asli 500ml",
+          qty: 2,
+          hpp: 65000,
+          total: 190000,
+          paid: 190000,
+        },
+        {
+          id: "s2",
+          date: new Date().toISOString().slice(0, 10),
+          customer: "Toko Herbal Barokah",
+          productId: "p2",
+          productName: "Madu Randu 350ml",
+          qty: 5,
+          hpp: 42000,
+          total: 325000,
+          paid: 150000,
+        },
+      ],
+      purchases: [
+        {
+          id: "b1",
+          date: new Date().toISOString().slice(0, 10),
+          supplier: "Peternak Madu Jaya",
+          productName: "Madu Hutan Asli 500ml (10 btl)",
+          total: 650000,
+          paid: 300000,
+        },
+      ],
+    };
+
+    let state = loadState();
+
+    const pageTitles = {
+      dashboard: "Dashboard",
+      stock: "Tambah Stock",
+      materials: "Pembelian Bahan Baku",
+      sales: "Penjualan",
+      payables: "Hutang",
+      receivables: "Piutang",
+    };
+
+    const fmtRp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultData),
+          ...parsed,
+          materials: Array.isArray(parsed.materials) ? parsed.materials : structuredClone(defaultData.materials),
+          materialPurchases: Array.isArray(parsed.materialPurchases) ? parsed.materialPurchases : structuredClone(defaultData.materialPurchases),
+        };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setPage(page) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`${page}Page`)?.classList.add("active");
+      document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add("active");
+      document.getElementById("pageTitle").textContent = pageTitles[page] || "Dashboard";
+    }
+
+    function openModal(title, html, onSubmit) {
+      document.getElementById("modalTitle").textContent = title;
+      const form = document.getElementById("modalForm");
+      form.innerHTML = html;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        onSubmit(Object.fromEntries(fd.entries()));
+      };
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function calcProfit(sale) {
+      const unitHpp = sale.hpp ?? (state.products.find((p) => p.id === sale.productId)?.hpp || 0);
+      return sale.total - unitHpp * sale.qty;
+    }
+
+    function render() {
+      const invValue = state.products.reduce((s, p) => s + p.hpp * p.stock, 0);
+      const totalUnits = state.products.reduce((s, p) => s + p.stock, 0);
+      const salesTotal = state.sales.reduce((s, x) => s + x.total, 0);
+      const profitTotal = state.sales.reduce((s, x) => s + calcProfit(x), 0);
+      const unpaidPurchases = state.purchases.filter((x) => x.total > x.paid).map((x) => ({ ...x, source: "purchase" }));
+      const unpaidMaterialPayables = state.materialPurchases.filter((x) => x.total > x.paid).map((x) => ({
+        ...x,
+        productName: `${x.materialName} (${x.qty} ${x.unit})`,
+        source: "material",
+      }));
+      const unpaidPayables = [...unpaidPurchases, ...unpaidMaterialPayables];
+      const payableSum = unpaidPayables.reduce((s, x) => s + (x.total - x.paid), 0);
+
+      const materialSpend = state.materialPurchases.reduce((s, x) => s + x.total, 0);
+      const materialLow = state.materials.filter((m) => m.stock <= 10).length;
+      document.getElementById("materialSpendValue").textContent = fmtRp(materialSpend);
+      document.getElementById("materialCount").textContent = `${state.materialPurchases.length} transaksi`;
+      document.getElementById("materialStockSummary").textContent = `${state.materials.length} jenis bahan`;
+      document.getElementById("materialLowCount").textContent = `${materialLow} stok menipis`;
+      const unpaidReceivables = state.sales.filter((x) => x.total > x.paid);
+      const receivableSum = unpaidReceivables.reduce((s, x) => s + (x.total - x.paid), 0);
+
+      document.getElementById("inventoryValue").textContent = fmtRp(invValue);
+      document.getElementById("stockUnitCount").textContent = `${totalUnits} botol tersedia`;
+      document.getElementById("salesValue").textContent = fmtRp(salesTotal);
+      document.getElementById("salesProfit").textContent = `Estimasi Laba: ${fmtRp(profitTotal)}`;
+      document.getElementById("payableValue").textContent = fmtRp(payableSum);
+      document.getElementById("payableCount").textContent = `${unpaidPayables.length} tagihan`;
+      document.getElementById("receivableValue").textContent = fmtRp(receivableSum);
+      document.getElementById("receivableCount").textContent = `${unpaidReceivables.length} tagihan`;
+      document.getElementById("payableTitle").textContent = `Hutang ${fmtRp(payableSum)}`;
+      document.getElementById("receivableTitle").textContent = `Piutang ${fmtRp(receivableSum)}`;
+
+      // Dashboard stock
+      document.getElementById("dashboardStockTable").innerHTML = state.products.length
+        ? state.products
+            .map(
+              (p) => `<tr>
+                <td><strong>${p.name}</strong></td>
+                <td>${fmtRp(p.hpp)}</td>
+                <td>${fmtRp(p.price)}</td>
+                <td>${p.stock <= 5 ? `<span class="badge low">${p.stock} btl (Menipis)</span>` : `${p.stock} btl`}</td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="4" class="empty-state">Belum ada produk.</td></tr>`;
+
+      // Recent sales
+      const recent = [...state.sales].reverse().slice(0, 5);
+      document.getElementById("recentSales").innerHTML = recent.length
+        ? recent
+            .map(
+              (s) => `<div class="recent-item">
+                <div>
+                  <strong>${s.customer}</strong>
+                  <small>${s.productName} × ${s.qty} • ${s.date}</small>
+                </div>
+                <strong>${fmtRp(s.total)}</strong>
+              </div>`
+            )
+            .join("")
+        : `<div class="empty-state">Belum ada transaksi.</div>`;
+
+      // Stock page
+      const stockQ = document.getElementById("stockSearch").value.toLowerCase();
+      const filteredProducts = state.products.filter((p) => p.name.toLowerCase().includes(stockQ));
+      document.getElementById("stockTable").innerHTML = filteredProducts.length
+        ? filteredProducts
+            .map(
+              (p) => `<tr>
+                <td><strong>${p.name}</strong></td>
+                <td>${fmtRp(p.hpp)}</td>
+                <td>${fmtRp(p.price)}</td>
+                <td>${fmtRp(p.price - p.hpp)}</td>
+                <td>${p.stock <= 5 ? `<span class="badge low">${p.stock} btl</span>` : `${p.stock} btl`}</td>
+                <td>
+                  <button class="btn-sm" onclick="addStockModal('${p.id}')">+ Stock</button>
+                  <button class="btn-sm" onclick="editProductModal('${p.id}')">Edit</button>
+                  <button class="btn-sm danger" onclick="deleteProduct('${p.id}')">Hapus</button>
+                </td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="6" class="empty-state">Produk tidak ditemukan.</td></tr>`;
+
+      // Sales page
+      const salesQ = document.getElementById("salesSearch").value.toLowerCase();
+      const filteredSales = [...state.sales]
+        .reverse()
+        .filter(
+          (s) =>
+            s.customer.toLowerCase().includes(salesQ) ||
+            s.productName.toLowerCase().includes(salesQ)
+        );
+      document.getElementById("salesTable").innerHTML = filteredSales.length
+        ? filteredSales
+            .map((s) => {
+              const lunas = s.paid >= s.total;
+              return `<tr>
+                <td>${s.date}</td>
+                <td><strong>${s.customer}</strong></td>
+                <td>${s.productName}</td>
+                <td>${s.qty}</td>
+                <td>${fmtRp(s.total)}</td>
+                <td>${fmtRp(calcProfit(s))}</td>
+                <td><span class="badge ${lunas ? "paid" : "unpaid"}">${lunas ? "Lunas" : "Piutang"}</span></td>
+                <td><button class="btn-sm danger" onclick="deleteSale('${s.id}')">Hapus</button></td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="8" class="empty-state">Transaksi tidak ditemukan.</td></tr>`;
+
+      // Payables page
+      const allPayables = [
+        ...state.purchases.map((b) => ({ ...b, source: "purchase" })),
+        ...state.materialPurchases.map((m) => ({
+          ...m,
+          productName: `${m.materialName} (${m.qty} ${m.unit})`,
+          source: "material",
+        })),
+      ];
+      document.getElementById("payablesTable").innerHTML = allPayables.length
+        ? allPayables
+            .sort((a, b) => (a.date < b.date ? -1 : 1))
+            .reverse()
+            .map((b) => {
+              const sisa = Math.max(0, b.total - b.paid);
+              const lunas = sisa === 0;
+              return `<tr>
+                <td>${b.date}</td>
+                <td><strong>${b.supplier}</strong></td>
+                <td>${b.productName}</td>
+                <td>${fmtRp(b.total)}</td>
+                <td>${fmtRp(sisa)}</td>
+                <td><span class="badge ${lunas ? "paid" : "unpaid"}">${lunas ? "Lunas" : "Belum Lunas"}</span></td>
+                <td>${lunas ? "-" : `<button class="btn-sm" onclick="${b.source === "material" ? `payMaterialPurchase('${b.id}')` : `payPayable('${b.id}')`}">Bayar</button>`}</td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="7" class="empty-state">Belum ada catatan hutang.</td></tr>`;
+
+      // Receivables page
+      document.getElementById("receivablesTable").innerHTML = unpaidReceivables.length
+        ? [...unpaidReceivables]
+            .reverse()
+            .map((s) => {
+              const sisa = s.total - s.paid;
+              return `<tr>
+                <td>${s.date}</td>
+                <td><strong>${s.customer}</strong></td>
+                <td>${s.productName}</td>
+                <td>${fmtRp(s.total)}</td>
+                <td>${fmtRp(sisa)}</td>
+                <td><span class="badge unpaid">Belum Lunas</span></td>
+                <td><button class="btn-sm" onclick="payReceivable('${s.id}')">Terima Bayar</button></td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="7" class="empty-state">Tidak ada piutang aktif.</td></tr>`;
+    }
+
+      // Materials page
+      const matQ = (document.getElementById("materialSearch")?.value || "").toLowerCase();
+      const filteredMaterials = state.materials.filter(
+        (m) => m.name.toLowerCase().includes(matQ) || m.unit.toLowerCase().includes(matQ)
+      );
+      document.getElementById("materialStockTable").innerHTML = filteredMaterials.length
+        ? filteredMaterials
+            .map(
+              (m) => `<tr>
+                <td><strong>${m.name}</strong></td>
+                <td>${m.unit}</td>
+                <td>${fmtRp(m.lastPrice)}</td>
+                <td>${m.stock <= 10 ? `<span class="badge low">${m.stock} ${m.unit}</span>` : `${m.stock} ${m.unit}`}</td>
+                <td>
+                  <button class="btn-sm" onclick="editMaterialModal('${m.id}')">Edit</button>
+                  <button class="btn-sm danger" onclick="deleteMaterial('${m.id}')">Hapus</button>
+                </td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="5" class="empty-state">Belum ada bahan baku.</td></tr>`;
+
+      const filteredMatPurchases = [...state.materialPurchases]
+        .reverse()
+        .filter(
+          (mp) =>
+            mp.supplier.toLowerCase().includes(matQ) ||
+            mp.materialName.toLowerCase().includes(matQ)
+        );
+      document.getElementById("materialPurchasesTable").innerHTML = filteredMatPurchases.length
+        ? filteredMatPurchases
+            .map((mp) => {
+              const lunas = mp.paid >= mp.total;
+              return `<tr>
+                <td>${mp.date}</td>
+                <td><strong>${mp.supplier}</strong></td>
+                <td>${mp.materialName}</td>
+                <td>${mp.qty} ${mp.unit}</td>
+                <td>${fmtRp(mp.total)}</td>
+                <td>${fmtRp(mp.paid)}</td>
+                <td><span class="badge ${lunas ? "paid" : "unpaid"}">${lunas ? "Lunas" : "Hutang"}</span></td>
+                <td>
+                  ${lunas ? "" : `<button class="btn-sm" onclick="payMaterialPurchase('${mp.id}')">Bayar</button>`}
+                  <button class="btn-sm danger" onclick="deleteMaterialPurchase('${mp.id}')">Hapus</button>
+                </td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="8" class="empty-state">Belum ada pembelian bahan baku.</td></tr>`;
+    }
+
+    // Actions
+    window.addStockModal = (id) => {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      openModal(
+        `Tambah Stock - ${p.name}`,
+        `<div class="form-grid">
+          <div class="field"><label>Jumlah Tambahan (botol)</label><input name="qty" type="number" min="1" required value="5"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          p.stock += Number(data.qty);
+          saveState();
+          closeModal();
+          render();
+          showToast(`Stock ${p.name} bertambah ${data.qty} botol`);
+        }
+      );
+    };
+
+    window.editProductModal = (id) => {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      openModal(
+        `Edit Produk`,
+        `<div class="form-grid">
+          <div class="field"><label>Nama Produk</label><input name="name" required value="${p.name}"></div>
+          <div class="field"><label>HPP (Rp)</label><input name="hpp" type="number" min="0" required value="${p.hpp}"></div>
+          <div class="field"><label>Harga Jual (Rp)</label><input name="price" type="number" min="0" required value="${p.price}"></div>
+          <div class="field"><label>Sisa Stock (botol)</label><input name="stock" type="number" min="0" required value="${p.stock}"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          p.name = data.name.trim();
+          p.hpp = Number(data.hpp);
+          p.price = Number(data.price);
+          p.stock = Number(data.stock);
+          saveState();
+          closeModal();
+          render();
+          showToast("Produk diperbarui");
+        }
+      );
+    };
+
+    window.deleteProduct = (id) => {
+      if (!confirm("Hapus produk ini?")) return;
+      state.products = state.products.filter((p) => p.id !== id);
+      saveState();
+      render();
+      showToast("Produk dihapus");
+    };
+
+    window.deleteSale = (id) => {
+      const s = state.sales.find((x) => x.id === id);
+      if (!s || !confirm("Hapus transaksi ini? Stok produk akan dikembalikan.")) return;
+      const p = state.products.find((x) => x.id === s.productId);
+      if (p) p.stock += s.qty;
+      state.sales = state.sales.filter((x) => x.id !== id);
+      saveState();
+      render();
+      showToast("Transaksi dihapus & stok dikembalikan");
+    };
+
+    window.payPayable = (id) => {
+      const b = state.purchases.find((x) => x.id === id);
+      if (!b) return;
+      const sisa = b.total - b.paid;
+      openModal(
+        `Bayar Hutang - ${b.supplier}`,
+        `<div class="form-grid">
+          <div class="field"><label>Nominal Pembayaran (maks ${fmtRp(sisa)})</label><input name="amount" type="number" min="1" max="${sisa}" value="${sisa}" required></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Bayar</button>
+          </div>
+        </div>`,
+        (data) => {
+          b.paid += Number(data.amount);
+          saveState();
+          closeModal();
+          render();
+          showToast("Pembayaran hutang dicatat");
+        }
+      );
+    };
+
+    window.payReceivable = (id) => {
+      const s = state.sales.find((x) => x.id === id);
+      if (!s) return;
+      const sisa = s.total - s.paid;
+      openModal(
+        `Terima Pembayaran - ${s.customer}`,
+        `<div class="form-grid">
+          <div class="field"><label>Nominal Diterima (maks ${fmtRp(sisa)})</label><input name="amount" type="number" min="1" max="${sisa}" value="${sisa}" required></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          s.paid += Number(data.amount);
+          saveState();
+          closeModal();
+          render();
+          showToast("Pembayaran piutang dicatat");
+        }
+      );
+    };
+
+    // Export CSV
+    document.getElementById("exportSalesCsv").onclick = () => {
+      if (!state.sales.length) return showToast("Belum ada data penjualan");
+      const header = ["Tanggal", "Pelanggan", "Produk", "Qty", "Total", "Dibayar", "Laba", "Status"];
+      const rows = state.sales.map((s) => [
+        s.date,
+        `"${s.customer}"`,
+        `"${s.productName}"`,
+        s.qty,
+        s.total,
+        s.paid,
+        calcProfit(s),
+        s.paid >= s.total ? "Lunas" : "Piutang",
+      ]);
+      const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `laporan-penjualan-emadu-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV penjualan berhasil diunduh");
+    };
+
+    // Navigation & Events
+    document.querySelectorAll(".nav-item").forEach((btn) =>
+      btn.addEventListener("click", () => setPage(btn.dataset.page))
+    );
+    document.querySelectorAll("[data-go]").forEach((btn) =>
+      btn.addEventListener("click", () => setPage(btn.dataset.go))
+    );
+    document.getElementById("closeModal").onclick = closeModal;
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+    document.getElementById("stockSearch").addEventListener("input", render);
+    document.getElementById("salesSearch").addEventListener("input", render);
+
+    document.getElementById("openProductModal").onclick = () => {
+      openModal(
+        "Tambah Produk Baru",
+        `<div class="form-grid">
+          <div class="field"><label>Nama Produk</label><input name="name" required placeholder="Contoh: Madu Akasia 500ml"></div>
+          <div class="field"><label>HPP (Rp)</label><input name="hpp" type="number" min="0" required></div>
+          <div class="field"><label>Harga Jual (Rp)</label><input name="price" type="number" min="0" required></div>
+          <div class="field"><label>Stock Awal (botol)</label><input name="stock" type="number" min="0" required value="0"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          state.products.push({
+            id: uid(),
+            name: data.name.trim(),
+            hpp: Number(data.hpp),
+            price: Number(data.price),
+            stock: Number(data.stock),
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast("Produk berhasil ditambahkan");
+        }
+      );
+    };
+
+    document.getElementById("openSaleModal").onclick = () => {
+      if (!state.products.length) return showToast("Tambahkan produk dulu");
+      const options = state.products
+        .map((p) => `<option value="${p.id}">${p.name} (Stok: ${p.stock} | ${fmtRp(p.price)})</option>`)
+        .join("");
+      openModal(
+        "Catat Penjualan",
+        `<div class="form-grid">
+          <div class="field"><label>Nama Pelanggan</label><input name="customer" required placeholder="Nama pembeli"></div>
+          <div class="field"><label>Produk</label><select name="productId" id="saleProductSelect" required>${options}</select></div>
+          <div class="field"><label>Jumlah (Qty)</label><input name="qty" id="saleQtyInput" type="number" min="1" value="1" required></div>
+          <div class="calc-preview"><span>Estimasi Total</span><strong id="saleTotalPreview">Rp0</strong></div>
+          <div class="field"><label>Sudah Dibayar (Rp, kosongkan jika lunas)</label><input name="paid" type="number" min="0" placeholder="Otomatis lunas jika kosong"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          const p = state.products.find((x) => x.id === data.productId);
+          const qty = Number(data.qty);
+          if (!p || qty > p.stock) return showToast("Stok tidak mencukupi");
+          const total = p.price * qty;
+          const paid = data.paid === "" ? total : Math.min(total, Number(data.paid));
+          p.stock -= qty;
+          state.sales.push({
+            id: uid(),
+            date: new Date().toISOString().slice(0, 10),
+            customer: data.customer.trim(),
+            productId: p.id,
+            productName: p.name,
+            qty,
+            hpp: p.hpp,
+            total,
+            paid,
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast("Penjualan berhasil dicatat");
+        }
+      );
+
+      const updatePreview = () => {
+        const p = state.products.find((x) => x.id === document.getElementById("saleProductSelect").value);
+        const qty = Number(document.getElementById("saleQtyInput").value || 0);
+        document.getElementById("saleTotalPreview").textContent = fmtRp(p ? p.price * qty : 0);
+      };
+      document.getElementById("saleProductSelect").onchange = updatePreview;
+      document.getElementById("saleQtyInput").oninput = updatePreview;
+      updatePreview();
+    };
+
+    document.getElementById("openPurchaseModal").onclick = () => {
+      openModal(
+        "Tambah Hutang / Pembelian",
+        `<div class="form-grid">
+          <div class="field"><label>Supplier</label><input name="supplier" required placeholder="Nama supplier"></div>
+          <div class="field"><label>Produk / Keterangan</label><input name="productName" required placeholder="Contoh: Madu Hutan 10 botol"></div>
+          <div class="field"><label>Total Tagihan (Rp)</label><input name="total" type="number" min="1" required></div>
+          <div class="field"><label>DP / Sudah Dibayar (Rp)</label><input name="paid" type="number" min="0" value="0" required></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          const total = Number(data.total);
+          const paid = Math.min(total, Number(data.paid));
+          state.purchases.push({
+            id: uid(),
+            date: new Date().toISOString().slice(0, 10),
+            supplier: data.supplier.trim(),
+            productName: data.productName.trim(),
+            total,
+            paid,
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast("Pembelian/hutang dicatat");
+        }
+      );
+    };
+
+    // Materials Actions
+    window.editMaterialModal = (id) => {
+      const m = state.materials.find((x) => x.id === id);
+      if (!m) return;
+      openModal(
+        "Edit Bahan Baku",
+        `<div class="form-grid">
+          <div class="field"><label>Nama Bahan Baku</label><input name="name" required value="${m.name}"></div>
+          <div class="field"><label>Satuan</label><input name="unit" required value="${m.unit}"></div>
+          <div class="field"><label>Harga Satuan Terakhir (Rp)</label><input name="lastPrice" type="number" min="0" required value="${m.lastPrice}"></div>
+          <div class="field"><label>Stok Saat Ini</label><input name="stock" type="number" min="0" required value="${m.stock}"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          m.name = data.name.trim();
+          m.unit = data.unit.trim() || "pcs";
+          m.lastPrice = Number(data.lastPrice);
+          m.stock = Number(data.stock);
+          saveState();
+          closeModal();
+          render();
+          showToast("Bahan baku diperbarui");
+        }
+      );
+    };
+
+    window.deleteMaterial = (id) => {
+      if (!confirm("Hapus bahan baku ini?")) return;
+      state.materials = state.materials.filter((m) => m.id !== id);
+      saveState();
+      render();
+      showToast("Bahan baku dihapus");
+    };
+
+    window.payMaterialPurchase = (id) => {
+      const mp = state.materialPurchases.find((x) => x.id === id);
+      if (!mp) return;
+      const sisa = mp.total - mp.paid;
+      openModal(
+        `Bayar Hutang Bahan Baku - ${mp.supplier}`,
+        `<div class="form-grid">
+          <div class="field"><label>Nominal Pembayaran (maks ${fmtRp(sisa)})</label><input name="amount" type="number" min="1" max="${sisa}" value="${sisa}" required></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Bayar</button>
+          </div>
+        </div>`,
+        (data) => {
+          mp.paid += Number(data.amount);
+          saveState();
+          closeModal();
+          render();
+          showToast("Pembayaran bahan baku dicatat");
+        }
+      );
+    };
+
+    window.deleteMaterialPurchase = (id) => {
+      const mp = state.materialPurchases.find((x) => x.id === id);
+      if (!mp || !confirm("Hapus pembelian bahan baku ini? Stok bahan baku akan dikurangi.")) return;
+      const m = state.materials.find((x) => x.id === mp.materialId);
+      if (m) m.stock = Math.max(0, m.stock - mp.qty);
+      state.materialPurchases = state.materialPurchases.filter((x) => x.id !== id);
+      saveState();
+      render();
+      showToast("Pembelian bahan baku dihapus");
+    };
+
+    document.getElementById("materialSearch").addEventListener("input", render);
+
+    document.getElementById("openMaterialItemModal").onclick = () => {
+      openModal(
+        "Tambah Bahan Baku Baru",
+        `<div class="form-grid">
+          <div class="field"><label>Nama Bahan Baku</label><input name="name" required placeholder="Contoh: Madu Curah Akasia"></div>
+          <div class="field"><label>Satuan</label><input name="unit" required placeholder="kg / liter / pcs" value="kg"></div>
+          <div class="field"><label>Harga Satuan Awal (Rp)</label><input name="lastPrice" type="number" min="0" required value="0"></div>
+          <div class="field"><label>Stok Awal</label><input name="stock" type="number" min="0" required value="0"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          state.materials.push({
+            id: uid(),
+            name: data.name.trim(),
+            unit: data.unit.trim() || "pcs",
+            lastPrice: Number(data.lastPrice),
+            stock: Number(data.stock),
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast("Bahan baku ditambahkan");
+        }
+      );
+    };
+
+    document.getElementById("openMaterialPurchaseModal").onclick = () => {
+      if (!state.materials.length) return showToast("Tambahkan bahan baku dulu");
+      const options = state.materials
+        .map((m) => `<option value="${m.id}">${m.name} (${m.unit} | Terakhir ${fmtRp(m.lastPrice)})</option>`)
+        .join("");
+      openModal(
+        "Catat Pembelian Bahan Baku",
+        `<div class="form-grid">
+          <div class="field"><label>Supplier</label><input name="supplier" required placeholder="Nama supplier / peternak"></div>
+          <div class="field"><label>Bahan Baku</label><select name="materialId" id="matSelect" required>${options}</select></div>
+          <div class="field"><label>Jumlah (Qty)</label><input name="qty" id="matQty" type="number" min="1" value="10" required></div>
+          <div class="field"><label>Harga Satuan (Rp)</label><input name="unitPrice" id="matPrice" type="number" min="0" required></div>
+          <div class="calc-preview"><span>Total Pembelian</span><strong id="matTotalPreview">Rp0</strong></div>
+          <div class="field"><label>Sudah Dibayar (Rp, kosongkan jika lunas)</label><input name="paid" type="number" min="0" placeholder="Otomatis lunas jika kosong"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-sm" onclick="closeModal()">Batal</button>
+            <button type="submit" class="primary-btn">Simpan</button>
+          </div>
+        </div>`,
+        (data) => {
+          const m = state.materials.find((x) => x.id === data.materialId);
+          if (!m) return;
+          const qty = Number(data.qty);
+          const unitPrice = Number(data.unitPrice);
+          const total = qty * unitPrice;
+          const paid = data.paid === "" ? total : Math.min(total, Number(data.paid));
+          m.stock += qty;
+          m.lastPrice = unitPrice;
+          state.materialPurchases.push({
+            id: uid(),
+            date: new Date().toISOString().slice(0, 10),
+            supplier: data.supplier.trim(),
+            materialId: m.id,
+            materialName: m.name,
+            unit: m.unit,
+            qty,
+            total,
+            paid,
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast("Pembelian bahan baku dicatat & stok bertambah");
+        }
+      );
+
+      const matSelect = document.getElementById("matSelect");
+      const matQty = document.getElementById("matQty");
+      const matPrice = document.getElementById("matPrice");
+      const syncPriceAndPreview = (syncFromMat = false) => {
+        const m = state.materials.find((x) => x.id === matSelect.value);
+        if (syncFromMat && m) matPrice.value = m.lastPrice;
+        const total = Number(matQty.value || 0) * Number(matPrice.value || 0);
+        document.getElementById("matTotalPreview").textContent = fmtRp(total);
+      };
+      matSelect.onchange = () => syncPriceAndPreview(true);
+      matQty.oninput = () => syncPriceAndPreview(false);
+      matPrice.oninput = () => syncPriceAndPreview(false);
+      syncPriceAndPreview(true);
+    };
+
+    document.getElementById("exportMaterialsCsv").onclick = () => {
+      if (!state.materialPurchases.length) return showToast("Belum ada data pembelian bahan baku");
+      const header = ["Tanggal", "Supplier", "Bahan Baku", "Qty", "Satuan", "Total", "Dibayar", "Status"];
+      const rows = state.materialPurchases.map((mp) => [
+        mp.date,
+        `"${mp.supplier}"`,
+        `"${mp.materialName}"`,
+        mp.qty,
+        mp.unit,
+        mp.total,
+        mp.paid,
+        mp.paid >= mp.total ? "Lunas" : "Hutang",
+      ]);
+      const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pembelian-bahan-baku-emadu-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV bahan baku berhasil diunduh");
+    };
+
+    // Theme persistence
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeButton").textContent = theme === "dark" ? "☀" : "☾";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    document.getElementById("themeButton").onclick = () => {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    };
+
+    document.getElementById("resetData").onclick = () => {
+      if (!confirm("Reset semua data ke contoh awal?")) return;
+      state = structuredClone(defaultData);
+      saveState();
+      render();
+      showToast("Data direset");
+    };
+
+    document.getElementById("today").textContent = new Date().toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    render();
+  </script>
+</body>
+</html>
